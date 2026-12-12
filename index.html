@@ -249,7 +249,7 @@ const MAXSIZE=8;
 
 /* ========== 存檔 ========== */
 const fresh=()=>({v:2,coins:30,merges:0,size:5,seedStock:4,seedAcc:0,dex:{},
-  pet:{stage:"egg",hatch:0,name:"",fav:"fruit",form:"",hunger:80,joy:80,clean:80,exp:0,diet:{fruit:0,veg:0,sweet:0}},
+  pet:{stage:"egg",hatch:0,name:"",sp:0,fav:"fruit",form:"",hunger:80,joy:80,clean:80,exp:0,diet:{fruit:0,veg:0,sweet:0}},
   cells:{},decor:{flower:2,tree:1},
   last:Date.now(),lastDay:"",streak:0,mute:false});
 let S;
@@ -336,15 +336,27 @@ function monSVG(){
       <path d="M100 30 C148 30 162 108 162 132 C162 164 134 184 100 184 C66 184 38 164 38 132 C38 108 52 30 100 30Z" fill="#fff6e0" stroke="#e8d6a8" stroke-width="3"/>
       <circle cx="78" cy="70" r="11" fill="#9be0ff"/><circle cx="126" cy="94" r="14" fill="#ffb3d1"/><circle cx="82" cy="136" r="15" fill="#b7f0a5"/><circle cx="130" cy="150" r="9" fill="#ffe27a"/>${cr}${cr2}</svg>`;
   }
-  const sc={baby:.68,child:.86,adult:1}[p.stage];
-  let back="",top="";
-  if(p.stage==="baby")top+=`<path d="M100 72 Q94 52 82 48 Q98 46 100 72 Q104 50 118 44 Q104 54 100 72Z" fill="#5cbf5c"/>`;
-  else top+=`<path d="M60 82 L52 46 L88 68Z" fill="${col.c}"/><path d="M140 82 L148 46 L112 68Z" fill="${col.c}"/><path d="M62 74 L58 56 L76 68Z" fill="${col.c2}"/><path d="M138 74 L142 56 L124 68Z" fill="${col.c2}"/>`;
-  if(p.stage==="adult"){
-    if(f==="fire"){top+=`<path d="M78 72 L70 34 L94 62Z M122 72 L130 34 L106 62Z" fill="#ffe27a"/>`;back+=`<path d="M150 158 Q196 150 188 104 Q176 132 150 136Z" fill="#ff5b3a"/><path d="M160 152 Q184 146 180 122 Q172 140 160 142Z" fill="#ffd54a"/>`}
-    if(f==="grass"){top+=`<ellipse cx="66" cy="50" rx="8" ry="22" transform="rotate(-28 66 50)" fill="#3fae4a"/><ellipse cx="134" cy="50" rx="8" ry="22" transform="rotate(28 134 50)" fill="#3fae4a"/><ellipse cx="100" cy="42" rx="7" ry="18" fill="#58c75e"/>`;back+=`<path d="M150 160 Q190 160 190 124 Q170 140 150 142Z" fill="#3fae4a"/>`}
-    if(f==="sweet"){top+=`<ellipse cx="72" cy="36" rx="11" ry="32" transform="rotate(-10 72 36)" fill="${col.c}"/><ellipse cx="128" cy="36" rx="11" ry="32" transform="rotate(10 128 36)" fill="${col.c}"/><path d="M100 72 l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#ffd54a"/>`;back+=`<circle cx="160" cy="150" r="14" fill="#fff"/>`}
-    if(f==="rainbow"){back+=`<ellipse cx="34" cy="118" rx="26" ry="14" transform="rotate(-25 34 118)" fill="#cfe8ff"/><ellipse cx="166" cy="118" rx="26" ry="14" transform="rotate(25 166 118)" fill="#ffd1e6"/>`;top+=`<path d="M82 70 L78 44 L98 64Z" fill="#ffe27a"/><path d="M118 70 L122 44 L102 64Z" fill="#9be0ff"/>`}
+  const sc={baby:.68,child:.86,adult:1}[p.stage],sp=p.sp||0,bb=p.stage==="baby",ch=p.stage==="child";
+  const B=[{rx:58,ry:56,cy:124,bx:34,by:32,bcy:142},{rx:50,ry:63,cy:120,bx:31,by:37,bcy:138},{rx:61,ry:50,cy:130,bx:37,by:29,bcy:148}][sp];
+  const topY=B.cy-B.ry,c=col.c,c2=col.c2;
+  let back="",top="",crest="";
+  if(sp===0){   // 圓圓獸：圓耳朵
+    if(bb)top+=`<path d="M100 72 Q94 52 82 48 Q98 46 100 72 Q104 50 118 44 Q104 54 100 72Z" fill="#5cbf5c"/>`;
+    else{const r=ch?15:18;top+=`<circle cx="62" cy="${74-(ch?0:4)}" r="${r}" fill="${c}"/><circle cx="138" cy="${74-(ch?0:4)}" r="${r}" fill="${c}"/><circle cx="62" cy="${74-(ch?0:4)}" r="${r-6}" fill="${c2}"/><circle cx="138" cy="${74-(ch?0:4)}" r="${r-6}" fill="${c2}"/>`}
+  }else if(sp===1){   // 長耳獸：長長的耳朵
+    const L=bb?16:ch?26:36,w=bb?8:10,by=topY+10;
+    top+=`<g transform="rotate(-16 74 ${by})"><ellipse cx="74" cy="${by-L}" rx="${w+1}" ry="${L}" fill="${c}"/><ellipse cx="74" cy="${by-L+3}" rx="${w-4}" ry="${L-6}" fill="${c2}"/></g><g transform="rotate(16 126 ${by})"><ellipse cx="126" cy="${by-L}" rx="${w+1}" ry="${L}" fill="${c}"/><ellipse cx="126" cy="${by-L+3}" rx="${w-4}" ry="${L-6}" fill="${c2}"/></g>`;
+  }else{   // 尖耳獸：貓耳＋尾巴
+    const H=bb?18:ch?28:34,y=topY+18;
+    top+=`<path d="M58 ${y} L56 ${y-H} L92 ${y-10}Z" fill="${c}"/><path d="M142 ${y} L144 ${y-H} L108 ${y-10}Z" fill="${c}"/><path d="M64 ${y-4} L63 ${y-H+8} L82 ${y-8}Z" fill="${c2}"/><path d="M136 ${y-4} L137 ${y-H+8} L118 ${y-8}Z" fill="${c2}"/>`;
+    if(!(p.stage==="adult"&&f))back+=`<path d="M148 ${B.cy+34} Q${bb?172:194} ${B.cy+28} ${bb?168:188} ${B.cy-4}" fill="none" stroke="${c}" stroke-width="${bb?9:13}" stroke-linecap="round"/>`;
+  }
+  if(p.stage==="adult"&&f){   // 進化型態：頭頂飾品＋尾巴（顏色在 petColor）
+    if(f==="fire"){crest=`<path d="M0 8C-9 -2 -5 -14 0 -26C3 -14 11 -9 9 1C7 8 3 9 0 8Z" fill="#ff7a3a"/><path d="M0 6C-3 0 -1 -8 1 -14C4 -7 6 -3 4 2Z" fill="#ffd54a"/>`;back+=`<path d="M150 158 Q196 150 188 104 Q176 132 150 136Z" fill="#ff5b3a"/><path d="M160 152 Q184 146 180 122 Q172 140 160 142Z" fill="#ffd54a"/>`}
+    if(f==="grass"){crest=`<ellipse cx="0" cy="-10" rx="6" ry="15" fill="#3fae4a"/><ellipse cx="-12" cy="-4" rx="5" ry="12" transform="rotate(-40 -12 -4)" fill="#58c75e"/><ellipse cx="12" cy="-4" rx="5" ry="12" transform="rotate(40 12 -4)" fill="#58c75e"/>`;back+=`<path d="M150 160 Q190 160 190 124 Q170 140 150 142Z" fill="#3fae4a"/>`}
+    if(f==="sweet"){crest=`<path d="M0 -24l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1z" fill="#ffd54a" stroke="#e0a800" stroke-width="1.5"/>`;back+=`<circle cx="160" cy="150" r="14" fill="#fff"/>`}
+    if(f==="rainbow"){crest=`<g fill="none" stroke-linecap="round" stroke-width="4"><path d="M-20 4A20 20 0 0 1 20 4" stroke="#ff5a5f"/><path d="M-13 4A13 13 0 0 1 13 4" stroke="#ffd23f"/><path d="M-6 4A6 6 0 0 1 6 4" stroke="#5cc8ff"/></g>`;back+=`<ellipse cx="34" cy="118" rx="26" ry="14" transform="rotate(-25 34 118)" fill="#cfe8ff"/><ellipse cx="166" cy="118" rx="26" ry="14" transform="rotate(25 166 118)" fill="#ffd1e6"/>`}
+    crest=`<g transform="translate(100 ${topY+4})">${crest}</g>`;
   }
   let eyes,mouth,brow="";
   if(md==="sad"||md==="hungry"){
@@ -358,13 +370,15 @@ function monSVG(){
   return`<svg viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="${50*sc+8}" ry="8" fill="rgba(0,0,0,.15)"/>
   <g transform="translate(100 184) scale(${sc}) translate(-100 -184)">${back}
   <ellipse cx="72" cy="176" rx="20" ry="10" fill="${col.c}"/><ellipse cx="128" cy="176" rx="20" ry="10" fill="${col.c}"/>
-  <ellipse cx="100" cy="124" rx="58" ry="56" fill="${col.c}"/>
-  <ellipse cx="100" cy="142" rx="34" ry="32" fill="${col.c2}"/>
+  <ellipse cx="100" cy="${B.cy}" rx="${B.rx}" ry="${B.ry}" fill="${col.c}"/>
+  <ellipse cx="100" cy="${B.bcy}" rx="${B.bx}" ry="${B.by}" fill="${col.c2}"/>
   <ellipse cx="46" cy="136" rx="11" ry="16" fill="${col.c}" transform="rotate(20 46 136)"/><ellipse cx="154" cy="136" rx="11" ry="16" fill="${col.c}" transform="rotate(-20 154 136)"/>
-  ${top}${brow}${eyes}
+  ${top}${crest}${brow}${eyes}
   <circle cx="64" cy="128" r="8" fill="#ff9aa8" opacity=".55"/><circle cx="136" cy="128" r="8" fill="#ff9aa8" opacity=".55"/>${mouth}</g></svg>`;
 }
 
+const SPN=["圓圓獸","長耳獸","尖耳獸"],FPFX={fire:"火焰",grass:"森林",sweet:"糖果",rainbow:"彩虹"};
+const kindName=p=>p.form?FPFX[p.form]+SPN[p.sp||0]:STAGE[p.stage]+"・"+SPN[p.sp||0];
 const SAY={
   egg:["咚咚…裡面有動靜！","好像快孵化了…","摸摸蛋，讓它暖暖的"],
   hungry:["肚子好餓…","咕嚕嚕～想吃東西","給我吃的好不好？"],
@@ -374,10 +388,10 @@ const SAY={
 };
 let petSig="",bubbleAt=0;
 function renderPet(){
-  const p=P(),md=mood(),sig=[p.stage,p.form,md,p.hatch>40,p.hatch>75,petColor().c,p.diet.fruit>2|p.diet.veg>2|p.diet.sweet>2].join("|");
+  const p=P(),md=mood(),sig=[p.stage,p.form,p.sp,md,p.hatch>40,p.hatch>75,petColor().c,p.diet.fruit>2|p.diet.veg>2|p.diet.sweet>2].join("|");
   if(sig!==petSig){petSig=sig;$("pet").innerHTML=monSVG()}
   $("pet").classList.toggle("sleepy",md==="sad");
-  $("petName").textContent=p.stage==="egg"?"神秘的蛋":`${p.name||"小怪獸"}　·　${p.form?FORM[p.form].n:STAGE[p.stage]}`;
+  $("petName").textContent=p.stage==="egg"?"神秘的蛋":`${p.name||"小怪獸"}　·　${kindName(p)}`;
   const bar=(id,v)=>$(id).style.width=Math.max(0,Math.min(100,v))+"%";
   if(p.stage==="egg"){
     bar("bHun",0);bar("bJoy",0);bar("bCle",0);bar("bExp",p.hatch);
@@ -399,15 +413,15 @@ const cool=(k,ms)=>{const n=Date.now();if(cd[k]&&n<cd[k])return false;cd[k]=n+ms
 function gainExp(n){
   const p=P();if(p.stage==="egg")return;
   p.exp+=n;
-  if(p.stage==="baby"&&p.exp>=EXP_CHILD){p.stage="child";petSig="";sfx.up();modal(`<div style="font-size:58px">${ic("party")}</div><h3>${esc(p.name)}長大成少年了！</h3><div>牠的耳朵長出來了。<br>多餵牠不同的食物，長大後會變成不同的模樣喔！</div>`,[{t:"太棒了"}])}
+  if(p.stage==="baby"&&p.exp>=EXP_CHILD){p.stage="child";petSig="";sfx.up();modal(`<div style="font-size:58px">${ic("party")}</div><h3>${esc(p.name)}長大成少年了！</h3><div>牠變得更有精神了。<br>多餵牠不同的食物，長大後會變成不同的模樣喔！</div>`,[{t:"太棒了"}])}
   if(p.stage==="child"&&p.exp>=EXP_ADULT){
     p.stage="adult";p.form=dietForm();petSig="";sfx.up();
-    modal(`<div style="font-size:58px">${ic("sparkle")}</div><h3>${esc(p.name)}進化成【${FORM[p.form].n}】！</h3><div>${{fire:"你餵了很多水果，牠變得熱情又有活力！",grass:"你餵了很多蔬菜，牠和大自然成了好朋友！",sweet:"你餵了很多甜食，牠變得又甜又可愛！",rainbow:"你什麼都餵，牠變成最特別的彩虹獸！"}[p.form]}<br>現在牠心情好時，會幫你澆水、找金幣！</div>`,[{t:"歡迎長大的你！"}]);
+    modal(`<div style="font-size:58px">${ic("sparkle")}</div><h3>${esc(p.name)}進化成【${kindName(p)}】！</h3><div>${{fire:"你餵了很多水果，牠變得熱情又有活力！",grass:"你餵了很多蔬菜，牠和大自然成了好朋友！",sweet:"你餵了很多甜食，牠變得又甜又可愛！",rainbow:"你什麼都餵，牠變成最特別的彩虹獸！"}[p.form]}<br>現在牠心情好時，會幫你澆水、找金幣！</div>`,[{t:"歡迎長大的你！"}]);
   }
 }
 function hatch(){
-  const p=P();p.stage="baby";p.hatch=100;p.fav=pick(["fruit","veg","sweet"]);p.exp=0;petSig="";sfx.up();pose("jump");
-  modal(`<div style="font-size:58px">${ic("chick")}</div><h3>蛋孵化了！</h3><div>幫你的小怪獸取個名字吧</div><input id="nm" maxlength="6" placeholder="小怪獸" value="">`,
+  const p=P();p.stage="baby";p.hatch=100;p.sp=rnd(0,2);p.fav=pick(["fruit","veg","sweet"]);p.exp=0;petSig="";sfx.up();pose("jump");
+  modal(`<div style="font-size:58px">${ic("chick")}</div><h3>蛋孵化了！</h3><div>是一隻【${SPN[p.sp]}】！<br>幫牠取個名字吧</div><input id="nm" maxlength="6" placeholder="小怪獸" value="">`,
     [{t:"決定了！",f:()=>{p.name=($("nm").value.trim()||"小怪獸").slice(0,6);save();renderAll()}}]);
 }
 
